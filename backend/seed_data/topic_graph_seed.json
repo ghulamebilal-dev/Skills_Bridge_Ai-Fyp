@@ -1,0 +1,249 @@
+{
+  "label": "seed/demo topic graph",
+  "topics": [
+    {
+      "id": "programming_fundamentals",
+      "subject": "programming_fundamentals",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "oop",
+      "subject": "oop",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "data_structures",
+      "subject": "data_structures",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "algorithms",
+      "subject": "algorithms",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "databases",
+      "subject": "databases",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "web_development",
+      "subject": "web_development",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "ai_fundamentals",
+      "subject": "ai_fundamentals",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "security",
+      "subject": "security",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "research_methods",
+      "subject": "research_methods",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "literature_review",
+      "subject": "literature_review",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "problem_formulation",
+      "subject": "problem_formulation",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "experimental_design",
+      "subject": "experimental_design",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "academic_writing",
+      "subject": "academic_writing",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    },
+    {
+      "id": "publication",
+      "subject": "publication",
+      "b": 0.0,
+      "minutes": 60,
+      "levels": [
+        "matric",
+        "intermediate",
+        "bs",
+        "mphil_ms",
+        "phd"
+      ]
+    }
+  ],
+  "prerequisites": [
+    [
+      "programming_fundamentals",
+      "oop"
+    ],
+    [
+      "programming_fundamentals",
+      "data_structures"
+    ],
+    [
+      "data_structures",
+      "algorithms"
+    ],
+    [
+      "programming_fundamentals",
+      "databases"
+    ],
+    [
+      "programming_fundamentals",
+      "web_development"
+    ],
+    [
+      "databases",
+      "web_development"
+    ],
+    [
+      "algorithms",
+      "ai_fundamentals"
+    ],
+    [
+      "databases",
+      "ai_fundamentals"
+    ],
+    [
+      "web_development",
+      "security"
+    ],
+    [
+      "research_methods",
+      "literature_review"
+    ],
+    [
+      "literature_review",
+      "problem_formulation"
+    ],
+    [
+      "problem_formulation",
+      "experimental_design"
+    ],
+    [
+      "literature_review",
+      "academic_writing"
+    ],
+    [
+      "academic_writing",
+      "publication"
+    ],
+    [
+      "experimental_design",
+      "publication"
+    ]
+  ]
+}

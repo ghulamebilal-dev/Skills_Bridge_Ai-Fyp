@@ -1,0 +1,23 @@
+# OPTIONAL Phase 3 AI extras — NOT installed in the base image and NOT
+# required to run SkillBridge. The base backend deliberately avoids these:
+#   * langgraph pulls a large dependency tree and its API churns quickly;
+#     the in-house typed state machine in app/modules/ai/orchestration
+#     covers the same node graph with zero extra weight. Swap path: wrap
+#     the existing node callables as LangGraph nodes behind
+#     run_assistant_graph() if graph persistence/streaming is ever needed.
+#   * scikit-learn needs numpy/scipy wheels (hundreds of MB, slower builds,
+#     occasional lag on new Python releases — Docker targets 3.14); the
+#     pure-Python ridge/linear implementation in
+#     app/modules/ai/training is exact for the small tabular feature set.
+#     Swap path: implement the same fit/predict artifact contract with
+#     sklearn estimators in training/ when data volume justifies it.
+#   * sentence-transformers pulls torch (GBs) and downloads model weights;
+#     the deterministic hashing embedder is the labelled baseline. Swap
+#     path: set AI_EMBEDDING_PROVIDER=sentence_transformers after
+#     installing this file; the adapter imports lazily and reports a
+#     clear unavailable status when the package is absent.
+# Install explicitly only in an image variant that needs them:
+#   pip install -r requirements-ai.txt
+langgraph==1.3.3
+scikit-learn==1.10.0
+sentence-transformers==6.3.0

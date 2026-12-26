@@ -1,0 +1,39 @@
+# Production override:  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Set strong POSTGRES_PASSWORD / JWT_SECRET / ADMIN_* in .env first.
+services:
+  db:
+    ports: []            # database not exposed publicly
+  backend:
+    environment:
+      ENVIRONMENT: production
+      SEED_DEMO_DATA: "false"
+      SENTRY_ENVIRONMENT: production
+      EXPOSE_DEV_TOKENS: "false"
+      PAYMENT_SANDBOX_ENABLED: "false"
+      REQUIRE_2FA_PRIVILEGED: "true"
+      PAYMENTS_LIVE_ENABLED: "false"
+      SMTP_MAX_ATTEMPTS: ${SMTP_MAX_ATTEMPTS:-2}
+      TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}
+    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4"]
+    ports:
+      # Bound to loopback only: the TLS reverse proxy on the host reaches it,
+      # the public internet cannot.
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+  email-worker:
+    environment:
+      ENVIRONMENT: production
+      SENTRY_ENVIRONMENT: production
+      EXPOSE_DEV_TOKENS: "false"
+      PAYMENT_SANDBOX_ENABLED: "false"
+      REQUIRE_2FA_PRIVILEGED: "true"
+      PAYMENTS_LIVE_ENABLED: "false"
+      SMTP_MAX_ATTEMPTS: ${SMTP_MAX_ATTEMPTS:-2}
+  frontend:
+    build:
+      args:
+        NEXT_PUBLIC_SENTRY_ENVIRONMENT: production
+    environment:
+      NODE_ENV: production
+      SENTRY_ENVIRONMENT: production
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"

@@ -1,0 +1,278 @@
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-skillbridge}
+      POSTGRES_USER: ${POSTGRES_USER:-skillbridge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-skillbridge_dev_password}
+    volumes:
+      - postgres_data18:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-skillbridge} -d ${POSTGRES_DB:-skillbridge}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-skillbridge}:${POSTGRES_PASSWORD:-skillbridge_dev_password}@db:5432/${POSTGRES_DB:-skillbridge}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-please-use-32-plus-chars}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}
+      STORAGE_DIR: /data/storage
+      EXPOSE_DEV_TOKENS: ${EXPOSE_DEV_TOKENS:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@skillbridge.example}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      SMTP_USE_SSL: ${SMTP_USE_SSL:-false}
+      SMTP_CA_FILE: ${SMTP_CA_FILE:-}
+      SMTP_TIMEOUT_SECONDS: ${SMTP_TIMEOUT_SECONDS:-15}
+      SMTP_MAX_ATTEMPTS: ${SMTP_MAX_ATTEMPTS:-2}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-SkillBridge AI}
+      EMAIL_PAYLOAD_KEY: ${EMAIL_PAYLOAD_KEY:-}
+      EMAIL_MAX_ATTEMPTS: ${EMAIL_MAX_ATTEMPTS:-5}
+      EMAIL_RETRY_BASE_SECONDS: ${EMAIL_RETRY_BASE_SECONDS:-60}
+      EMAIL_RETRY_MAX_SECONDS: ${EMAIL_RETRY_MAX_SECONDS:-3600}
+      EMAIL_WORKER_POLL_SECONDS: ${EMAIL_WORKER_POLL_SECONDS:-2}
+      EMAIL_WORKER_BATCH_SIZE: ${EMAIL_WORKER_BATCH_SIZE:-20}
+      EMAIL_WORKER_LEASE_SECONDS: ${EMAIL_WORKER_LEASE_SECONDS:-180}
+      EMAIL_WORKER_HEARTBEAT_FILE: ${EMAIL_WORKER_HEARTBEAT_FILE:-/tmp/skillbridge-email-worker.heartbeat}
+      EMAIL_WEBHOOK_SECRET: ${EMAIL_WEBHOOK_SECRET:-}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+      MAILGUN_WEBHOOK_SIGNING_KEY: ${MAILGUN_WEBHOOK_SIGNING_KEY:-}
+      EMAIL_WEBHOOK_TOLERANCE_SECONDS: ${EMAIL_WEBHOOK_TOLERANCE_SECONDS:-300}
+      EMAIL_WEBHOOK_MAX_BODY_BYTES: ${EMAIL_WEBHOOK_MAX_BODY_BYTES:-65536}
+      REQUIRE_2FA_PRIVILEGED: ${REQUIRE_2FA_PRIVILEGED:-true}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Platform Admin}
+      WEBRTC_STUN_URLS: ${WEBRTC_STUN_URLS:-stun:stun.l.google.com:19302}
+      WEBRTC_TURN_URL: ${WEBRTC_TURN_URL:-}
+      WEBRTC_TURN_USERNAME: ${WEBRTC_TURN_USERNAME:-}
+      WEBRTC_TURN_CREDENTIAL: ${WEBRTC_TURN_CREDENTIAL:-}
+      SFU_PROVIDER: ${SFU_PROVIDER:-}
+      CRISIS_CONTACTS: ${CRISIS_CONTACTS:-Rescue 1122; Edhi Foundation 115; contact your local emergency services or a trusted person nearby}
+      PAYMENT_SANDBOX_ENABLED: ${PAYMENT_SANDBOX_ENABLED:-true}
+      COURSE_MODERATION_ENABLED: ${COURSE_MODERATION_ENABLED:-false}
+      LMS_MAX_UPLOAD_MB: ${LMS_MAX_UPLOAD_MB:-25}
+      LIVE_MEETING_PROVIDER: ${LIVE_MEETING_PROVIDER:-}
+      LIVE_MEETING_API_BASE_URL: ${LIVE_MEETING_API_BASE_URL:-}
+      LIVE_MEETING_API_KEY: ${LIVE_MEETING_API_KEY:-}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
+      AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-}
+      AI_LLM_BASE_URL: ${AI_LLM_BASE_URL:-}
+      AI_LLM_API_KEY: ${AI_LLM_API_KEY:-}
+      AI_LLM_MODEL: ${AI_LLM_MODEL:-}
+      AI_LLM_TIMEOUT_SECONDS: ${AI_LLM_TIMEOUT_SECONDS:-30}
+      AI_EMBEDDING_PROVIDER: ${AI_EMBEDDING_PROVIDER:-hashing}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      AI_EMBEDDING_DIMENSION: ${AI_EMBEDDING_DIMENSION:-384}
+      AI_RAG_TOP_K: ${AI_RAG_TOP_K:-5}
+      AI_RATE_LIMIT_PER_MINUTE: ${AI_RATE_LIMIT_PER_MINUTE:-30}
+      AI_MAX_DOCUMENT_MB: ${AI_MAX_DOCUMENT_MB:-10}
+      AI_TOOL_TIMEOUT_SECONDS: ${AI_TOOL_TIMEOUT_SECONDS:-10}
+      AI_REC_WEIGHT_SUBJECT: ${AI_REC_WEIGHT_SUBJECT:-3.0}
+      AI_REC_WEIGHT_LEVEL: ${AI_REC_WEIGHT_LEVEL:-2.0}
+      AI_REC_WEIGHT_BUDGET: ${AI_REC_WEIGHT_BUDGET:-1.5}
+      AI_REC_WEIGHT_LANGUAGE: ${AI_REC_WEIGHT_LANGUAGE:-1.0}
+      AI_REC_WEIGHT_RATING: ${AI_REC_WEIGHT_RATING:-2.0}
+      AI_REC_WEIGHT_TRIAL: ${AI_REC_WEIGHT_TRIAL:-0.5}
+      AI_REC_WEIGHT_EXPERIENCE: ${AI_REC_WEIGHT_EXPERIENCE:-1.0}
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai_compatible}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      LLM_ENABLED: ${LLM_ENABLED:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-sandbox}
+      PAYMENTS_LIVE_ENABLED: ${PAYMENTS_LIVE_ENABLED:-false}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL:-}
+      STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL:-}
+      STRIPE_CURRENCY: ${STRIPE_CURRENCY:-pkr}
+      EASYPAISA_MERCHANT_ID: ${EASYPAISA_MERCHANT_ID:-}
+      EASYPAISA_HASH_KEY: ${EASYPAISA_HASH_KEY:-}
+      JAZZCASH_MERCHANT_ID: ${JAZZCASH_MERCHANT_ID:-}
+      JAZZCASH_PASSWORD: ${JAZZCASH_PASSWORD:-}
+      JAZZCASH_INTEGRITY_SALT: ${JAZZCASH_INTEGRITY_SALT:-}
+      MH_ENCRYPTION_KEY: ${MH_ENCRYPTION_KEY:-}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - storage_data:/data/storage
+    command: ["sh", "-c", "alembic upgrade head && if [ \"$$SEED_DEMO_DATA\" = \"true\" ] && [ \"$$ENVIRONMENT\" != \"production\" ]; then python -m app.cli seed; fi && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  email-worker:
+    build: ./backend
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      SEED_DEMO_DATA: "false"
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-skillbridge}:${POSTGRES_PASSWORD:-skillbridge_dev_password}@db:5432/${POSTGRES_DB:-skillbridge}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-please-use-32-plus-chars}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}
+      STORAGE_DIR: /data/storage
+      EXPOSE_DEV_TOKENS: "false"
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@skillbridge.example}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      SMTP_USE_SSL: ${SMTP_USE_SSL:-false}
+      SMTP_CA_FILE: ${SMTP_CA_FILE:-}
+      SMTP_TIMEOUT_SECONDS: ${SMTP_TIMEOUT_SECONDS:-15}
+      SMTP_MAX_ATTEMPTS: ${SMTP_MAX_ATTEMPTS:-2}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-SkillBridge AI}
+      EMAIL_PAYLOAD_KEY: ${EMAIL_PAYLOAD_KEY:-}
+      EMAIL_MAX_ATTEMPTS: ${EMAIL_MAX_ATTEMPTS:-5}
+      EMAIL_RETRY_BASE_SECONDS: ${EMAIL_RETRY_BASE_SECONDS:-60}
+      EMAIL_RETRY_MAX_SECONDS: ${EMAIL_RETRY_MAX_SECONDS:-3600}
+      EMAIL_WORKER_POLL_SECONDS: ${EMAIL_WORKER_POLL_SECONDS:-2}
+      EMAIL_WORKER_BATCH_SIZE: ${EMAIL_WORKER_BATCH_SIZE:-20}
+      EMAIL_WORKER_LEASE_SECONDS: ${EMAIL_WORKER_LEASE_SECONDS:-180}
+      EMAIL_WORKER_HEARTBEAT_FILE: ${EMAIL_WORKER_HEARTBEAT_FILE:-/tmp/skillbridge-email-worker.heartbeat}
+      EMAIL_WEBHOOK_SECRET: ${EMAIL_WEBHOOK_SECRET:-}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+      MAILGUN_WEBHOOK_SIGNING_KEY: ${MAILGUN_WEBHOOK_SIGNING_KEY:-}
+      EMAIL_WEBHOOK_TOLERANCE_SECONDS: ${EMAIL_WEBHOOK_TOLERANCE_SECONDS:-300}
+      EMAIL_WEBHOOK_MAX_BODY_BYTES: ${EMAIL_WEBHOOK_MAX_BODY_BYTES:-65536}
+      REQUIRE_2FA_PRIVILEGED: ${REQUIRE_2FA_PRIVILEGED:-true}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Platform Admin}
+      WEBRTC_STUN_URLS: ${WEBRTC_STUN_URLS:-stun:stun.l.google.com:19302}
+      WEBRTC_TURN_URL: ${WEBRTC_TURN_URL:-}
+      WEBRTC_TURN_USERNAME: ${WEBRTC_TURN_USERNAME:-}
+      WEBRTC_TURN_CREDENTIAL: ${WEBRTC_TURN_CREDENTIAL:-}
+      SFU_PROVIDER: ${SFU_PROVIDER:-}
+      CRISIS_CONTACTS: ${CRISIS_CONTACTS:-Rescue 1122; Edhi Foundation 115; contact your local emergency services or a trusted person nearby}
+      PAYMENT_SANDBOX_ENABLED: ${PAYMENT_SANDBOX_ENABLED:-true}
+      COURSE_MODERATION_ENABLED: ${COURSE_MODERATION_ENABLED:-false}
+      LMS_MAX_UPLOAD_MB: ${LMS_MAX_UPLOAD_MB:-25}
+      LIVE_MEETING_PROVIDER: ${LIVE_MEETING_PROVIDER:-}
+      LIVE_MEETING_API_BASE_URL: ${LIVE_MEETING_API_BASE_URL:-}
+      LIVE_MEETING_API_KEY: ${LIVE_MEETING_API_KEY:-}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
+      AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-}
+      AI_LLM_BASE_URL: ${AI_LLM_BASE_URL:-}
+      AI_LLM_API_KEY: ${AI_LLM_API_KEY:-}
+      AI_LLM_MODEL: ${AI_LLM_MODEL:-}
+      AI_LLM_TIMEOUT_SECONDS: ${AI_LLM_TIMEOUT_SECONDS:-30}
+      AI_EMBEDDING_PROVIDER: ${AI_EMBEDDING_PROVIDER:-hashing}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      AI_EMBEDDING_DIMENSION: ${AI_EMBEDDING_DIMENSION:-384}
+      AI_RAG_TOP_K: ${AI_RAG_TOP_K:-5}
+      AI_RATE_LIMIT_PER_MINUTE: ${AI_RATE_LIMIT_PER_MINUTE:-30}
+      AI_MAX_DOCUMENT_MB: ${AI_MAX_DOCUMENT_MB:-10}
+      AI_TOOL_TIMEOUT_SECONDS: ${AI_TOOL_TIMEOUT_SECONDS:-10}
+      AI_REC_WEIGHT_SUBJECT: ${AI_REC_WEIGHT_SUBJECT:-3.0}
+      AI_REC_WEIGHT_LEVEL: ${AI_REC_WEIGHT_LEVEL:-2.0}
+      AI_REC_WEIGHT_BUDGET: ${AI_REC_WEIGHT_BUDGET:-1.5}
+      AI_REC_WEIGHT_LANGUAGE: ${AI_REC_WEIGHT_LANGUAGE:-1.0}
+      AI_REC_WEIGHT_RATING: ${AI_REC_WEIGHT_RATING:-2.0}
+      AI_REC_WEIGHT_TRIAL: ${AI_REC_WEIGHT_TRIAL:-0.5}
+      AI_REC_WEIGHT_EXPERIENCE: ${AI_REC_WEIGHT_EXPERIENCE:-1.0}
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai_compatible}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      LLM_ENABLED: ${LLM_ENABLED:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-sandbox}
+      PAYMENTS_LIVE_ENABLED: ${PAYMENTS_LIVE_ENABLED:-false}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL:-}
+      STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL:-}
+      STRIPE_CURRENCY: ${STRIPE_CURRENCY:-pkr}
+      EASYPAISA_MERCHANT_ID: ${EASYPAISA_MERCHANT_ID:-}
+      EASYPAISA_HASH_KEY: ${EASYPAISA_HASH_KEY:-}
+      JAZZCASH_MERCHANT_ID: ${JAZZCASH_MERCHANT_ID:-}
+      JAZZCASH_PASSWORD: ${JAZZCASH_PASSWORD:-}
+      JAZZCASH_INTEGRITY_SALT: ${JAZZCASH_INTEGRITY_SALT:-}
+      MH_ENCRYPTION_KEY: ${MH_ENCRYPTION_KEY:-}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+    command: ["python", "-m", "app.worker"]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import os,sys,time; p=os.environ.get('EMAIL_WORKER_HEARTBEAT_FILE') or '/tmp/skillbridge-email-worker.heartbeat'; sys.exit(0 if os.path.exists(p) and time.time()-os.path.getmtime(p)<60 else 1)\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8100/api/v1}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+        NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-development}
+        NEXT_PUBLIC_SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+        SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+        # Build-only; used to upload source maps when set in the root .env.
+        SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN:-}
+    environment:
+      SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-development}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data18:
+  redis_data:
+  storage_data:

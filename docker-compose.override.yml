@@ -1,0 +1,12 @@
+# Development override (auto-loaded by `docker compose up`):
+# exposes Postgres/Redis for local tooling and enables dev tokens.
+services:
+  db:
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+  redis:
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+  backend:
+    environment:
+      EXPOSE_DEV_TOKENS: ${EXPOSE_DEV_TOKENS:-false}
